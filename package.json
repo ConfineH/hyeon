@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "og": "node scripts/og/render.mjs"
+    "og": "python3 scripts/og/render.py"
   },
   "dependencies": {
     "next": "16.3.4",
