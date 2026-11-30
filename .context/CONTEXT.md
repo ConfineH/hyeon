@@ -8,7 +8,7 @@ Static Next.js export; next/image remains unoptimized.
 Shared server component: components/portfolio.tsx. Bilingual copy: lib/copy.ts.
 Route-group layouts delegate fonts, JSON-LD and document structure to components/site-document.tsx.
 Metadata factory: lib/metadata.ts.
-Existing portrait is retained for social metadata, not used in the hero.
+The portrait stays in the page and in the Person image. Share cards use the editorial PNGs in public/og-en.png and public/og-es.png.
 Real product captures are in public/projects. Migajas shows only the catalogue, with the account header excluded. Meant To shows the public landing page.
 
 # Direction
