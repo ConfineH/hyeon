@@ -57,18 +57,26 @@ export function pageMetadata(language: Language): Metadata {
       description: page.description,
       images: [
         {
-          url: site.photo,
-          width: site.photoWidth,
-          height: site.photoHeight,
-          alt: site.name,
+          url: site.shareImage[language].path,
+          width: site.shareImage.width,
+          height: site.shareImage.height,
+          alt: site.shareImage[language].alt,
+          type: "image/png",
         },
       ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: page.title,
       description: page.description,
-      images: [site.photo],
+      images: [
+        {
+          url: site.shareImage[language].path,
+          alt: site.shareImage[language].alt,
+          width: site.shareImage.width,
+          height: site.shareImage.height,
+        },
+      ],
     },
     ...(google ? { verification: { google } } : {}),
   };

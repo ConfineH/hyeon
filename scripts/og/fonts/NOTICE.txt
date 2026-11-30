@@ -1,0 +1,6 @@
+Inter Medium
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+
+Used only to set the Spanish subtitle on the approved Open Graph artwork.
+It is not served on the site.

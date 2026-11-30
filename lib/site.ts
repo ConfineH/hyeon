@@ -14,6 +14,18 @@ export const site = {
   photo: "/jose-hyeon-retouched.jpg",
   photoWidth: 1000,
   photoHeight: 1000,
+  shareImage: {
+    width: 1200,
+    height: 630,
+    es: {
+      path: "/og-es.png",
+      alt: "José Antonio Hyeon — Producto, soluciones y tecnología. Portfolio personal, joseahyeon.com.",
+    },
+    en: {
+      path: "/og-en.png",
+      alt: "José Antonio Hyeon — Product, Solutions & Technology. Personal portfolio, joseahyeon.com.",
+    },
+  },
   pages: {
     es: {
       path: "/",
