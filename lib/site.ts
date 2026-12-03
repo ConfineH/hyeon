@@ -5,7 +5,9 @@ export const site = {
     "José A. Hyeon",
     "Jose A. Hyeon",
     "Jose A Hyeon",
+    "José Hyeon",
     "Jose Hyeon",
+    "Tony Hyeon",
   ],
   jobTitle: "Client Solutions Architect",
   url: "https://joseahyeon.com",
@@ -46,5 +48,6 @@ export const site = {
     fachada: "https://fachada.app",
     siQuiero: "https://siquiero.vercel.app",
     linkedin: "https://www.linkedin.com/in/joseahyeon/",
+    github: "https://github.com/ConfineH",
   },
 } as const;

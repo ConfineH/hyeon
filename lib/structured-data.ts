@@ -113,7 +113,7 @@ export function structuredData(language: Language) {
           addressLocality: "Madrid",
           addressCountry: "ES",
         },
-        sameAs: [site.links.linkedin],
+        sameAs: [site.links.linkedin, site.links.github],
       },
       ...works,
     ],
