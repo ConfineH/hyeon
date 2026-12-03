@@ -179,3 +179,270 @@
     font-size: 1.45rem;
   }
 }
+
+/* Editorial motion: readable text throughout, native CSS, once per entry. */
+.hero-title-part {
+  display: block;
+}
+
+.hero-word {
+  display: inline-block;
+}
+
+@media screen {
+  .nav-links a {
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 4px;
+    height: 2px;
+    background: var(--khaki);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .nav-links a[aria-current="location"] {
+    color: var(--khaki);
+  }
+
+  .nav-links a[aria-current="location"]::after,
+  .nav-links a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .language-switch a:focus-visible {
+    color: var(--khaki);
+  }
+
+  .project,
+  .hero-foot {
+    position: relative;
+    border-top-color: transparent;
+  }
+
+  .project::before,
+  .hero-foot::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .hero-foot::before {
+    background: #ffffff20;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Words on the same rendered line share a delay, measured after fonts load.
+     No clipped text, fixed line widths, or parent/child compounded transforms. */
+  .hero-copy,
+  .hero-portrait,
+  .hero-copy > h1,
+  .hero-copy > h1 em {
+    animation: none;
+  }
+
+  .hero-copy > .eyebrow {
+    animation: editorial-secondary 700ms var(--ease) both;
+  }
+
+  .hero-copy > h1[data-lines="ready"] .hero-word {
+    animation: editorial-type 1000ms var(--ease) both;
+    animation-delay: calc(var(--line, 0) * 140ms);
+  }
+
+  .hero-copy > .hero-intro {
+    animation: editorial-entry 850ms var(--ease) 280ms both;
+  }
+
+  .hero-actions {
+    animation: editorial-secondary 800ms var(--ease) 440ms both;
+  }
+
+  .hero-portrait .portrait-frame {
+    animation: editorial-portrait 1200ms var(--ease) 120ms both;
+  }
+
+  .portrait-frame img {
+    animation: editorial-portrait-image 1400ms var(--ease) 120ms both;
+  }
+
+  .hero-portrait figcaption,
+  .hero-foot {
+    animation: editorial-secondary 800ms var(--ease) 520ms both;
+  }
+
+  .hero-foot::before {
+    animation: editorial-rule 1100ms var(--ease) 300ms both;
+  }
+
+  .reveal {
+    transition: none;
+  }
+
+  .reveal[data-motion="entered"] {
+    animation: editorial-entry 850ms var(--ease) both;
+  }
+
+  .project.reveal[data-motion="entered"],
+  .case-grid.reveal[data-motion="entered"] {
+    animation: none;
+  }
+
+  .project-visual.reveal[data-motion="entered"] {
+    animation: editorial-visual 1100ms var(--ease) both;
+  }
+
+  .project-copy.reveal[data-motion="entered"],
+  .case-grid[data-motion="entered"] .case-copy {
+    animation: editorial-entry 950ms var(--ease) 140ms both;
+  }
+
+  .case-grid[data-motion="entered"] > div:first-child {
+    animation: editorial-entry 900ms var(--ease) both;
+  }
+
+  .project[data-motion="entered"]::before,
+  .case-grid[data-motion="entered"] .case-rule {
+    transform-origin: left;
+    animation: editorial-rule 1050ms var(--ease) both;
+  }
+
+  .hero-copy:focus-within *,
+  .reveal:focus-within,
+  .reveal:focus-within *,
+  .reveal:focus-within::before {
+    animation: none;
+  }
+
+  .nav-links a,
+  .language-switch a {
+    transition: color 220ms ease, background 220ms ease;
+  }
+
+  .nav-links a::after {
+    transition: transform 400ms var(--ease);
+  }
+
+  .button-primary {
+    transition: background 220ms ease, transform 320ms var(--ease), box-shadow 320ms var(--ease);
+  }
+
+  .button-primary:focus-visible {
+    box-shadow: 0 0 0 5px #d2bb9233;
+  }
+
+  .button-primary:active {
+    transform: translateY(0) scale(.96);
+  }
+
+  .text-link:after {
+    transition: transform 360ms var(--ease), opacity 220ms ease;
+  }
+
+  .arrow {
+    transition: transform 360ms var(--ease);
+  }
+
+  .image-mat {
+    transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+  }
+
+  @keyframes editorial-type {
+    from { opacity: .72; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes editorial-secondary {
+    from { opacity: .75; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes editorial-portrait {
+    from { clip-path: inset(0 0 78% 0); }
+    to { clip-path: inset(0); }
+  }
+
+  @keyframes editorial-portrait-image {
+    from { transform: scale(1.075); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes editorial-entry {
+    from { opacity: .75; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes editorial-visual {
+    from { opacity: .8; clip-path: inset(0 10% 12% 0); transform: translateY(32px); }
+    to { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+  }
+
+  @keyframes editorial-rule {
+    from { transform: scaleX(.08); }
+    to { transform: scaleX(1); }
+  }
+}
+
+@media screen and (hover: hover) and (pointer: fine) {
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .language-switch a:hover {
+    color: var(--khaki);
+    background: #ffffff0a;
+  }
+
+  .project-image-link:focus-visible .image-mat {
+    box-shadow: 0 18px 30px #25292320;
+  }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button-primary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #00000020;
+  }
+
+  a:hover .arrow {
+    transform: translate(4px, -4px);
+  }
+
+  .hero-actions .button-primary:hover .arrow {
+    transform: translateY(4px);
+  }
+
+  .project-image-link:hover .image-mat {
+    transform: translateY(-7px);
+  }
+}
+
+@media screen and (hover: none) {
+  .button-primary:hover,
+  a:hover .arrow,
+  .project-image-link:hover .image-mat,
+  .text-link:hover::after {
+    transform: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .button-primary:hover,
+  .button-primary:active,
+  a:hover .arrow,
+  .project-image-link:hover .image-mat,
+  .text-link:hover::after {
+    transform: none;
+  }
+}
