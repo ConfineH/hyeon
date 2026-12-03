@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   hydration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -19,13 +19,18 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
+      - name: Record production dependency audit (read only)
+        run: |
+          npm audit --omit=dev --json > /tmp/pr8-audit.json || true
+          node -e 'const a=JSON.parse(require("fs").readFileSync("/tmp/pr8-audit.json","utf8")); console.log("PRODUCTION AUDIT",JSON.stringify(a.metadata?.vulnerabilities??a.error??{})); for(const [name,v] of Object.entries(a.vulnerabilities??{})) console.log("AUDIT PACKAGE",name,v.severity,JSON.stringify(v.via?.filter(x=>typeof x==="object").map(x=>({title:x.title,url:x.url}))))'
       - run: npm run lint
       - run: node --test scripts/motion.test.mjs
       - run: npm run build -- --webpack
       - name: Install test-only browser
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/pr8-playwright"
+          npm install --prefix "$RUNNER_TEMP/pr8-playwright" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/pr8-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - name: Run clean Chromium checks
         shell: bash
         run: |
@@ -47,7 +52,8 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import { chromium } from 'playwright';
+          import { createRequire } from 'node:module';
+          const { chromium } = createRequire(process.env.RUNNER_TEMP + '/pr8-playwright/package.json')('playwright');
           const browser = await chromium.launch({headless:true});
           let failures = 0;
           for (const [label, origin] of [['baseline','https://joseahyeon.com'],['candidate','http://127.0.0.1:4173']]) {
