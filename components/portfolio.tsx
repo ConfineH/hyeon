@@ -7,6 +7,8 @@ import { Motion } from "@/components/motion";
 
 const Arrow = () => <span className="arrow" aria-hidden="true">↗</span>;
 const SectionLabel = ({ number, children }: { number: string; children: ReactNode }) => <p className="section-label"><span aria-hidden="true">{number}</span>{children}</p>;
+// Real text and whitespace keep one accessible heading; words still wrap naturally.
+const TitleWords = ({ children }: { children: string }) => children.split(" ").map((word, index) => <span key={index}>{index > 0 ? " " : null}<span className="hero-word">{word}</span></span>);
 
 export function Portfolio({ language }: { language: Language }) {
   const t = copy[language];
@@ -26,7 +28,7 @@ export function Portfolio({ language }: { language: Language }) {
     </nav></header>
     <main id="contenido">
       <section className="hero wrap" aria-labelledby="hero-title">
-        <div className="hero-copy"><p className="eyebrow">{t.role}</p><h1 id="hero-title">{t.title}<em>{t.titleEnd}</em></h1><p className="hero-intro">{t.intro}</p><div className="hero-actions"><a className="button button-primary" href="#proyectos">{t.primary}<span className="arrow" aria-hidden="true">↓</span></a><a className="text-link" href={cv}>{t.cv}<Arrow /></a></div></div>
+        <div className="hero-copy"><p className="eyebrow">{t.role}</p><h1 id="hero-title"><span className="hero-title-part"><TitleWords>{t.title}</TitleWords></span>{" "}<em className="hero-title-part"><TitleWords>{t.titleEnd}</TitleWords></em></h1><p className="hero-intro">{t.intro}</p><div className="hero-actions"><a className="button button-primary" href="#proyectos">{t.primary}<span className="arrow" aria-hidden="true">↓</span></a><a className="text-link" href={cv}>{t.cv}<Arrow /></a></div></div>
         <figure className="hero-portrait"><div className="portrait-frame"><Image src="/jose-hyeon-retouched.jpg" alt="José Antonio Hyeon" width={1000} height={1000} sizes="(max-width: 700px) 200px, (max-width: 1000px) 280px, 360px" priority /></div><figcaption>{t.portraitCaption}</figcaption></figure>
         <div className="hero-foot" aria-hidden="true"><span>{t.projects}</span><span>↓</span></div>
       </section>
@@ -37,8 +39,8 @@ export function Portfolio({ language }: { language: Language }) {
       <section id="proyectos" className="projects-section section" aria-labelledby="projects-title"><div className="wrap">
         <div className="section-heading reveal"><SectionLabel number="01">{t.projects}</SectionLabel><h2 id="projects-title">{t.selected}</h2><p>{t.selectedIntro}</p></div>
         {projects.map((project, index) => <article className={`project project-${project.theme} reveal`} key={project.name}>
-          <figure className="project-visual"><a href={project.url} className="project-image-link" aria-label={`${t.visit} ${project.name}`} rel="noopener noreferrer"><div className="visual-heading"><span>{project.name}</span><span aria-hidden="true">0{index + 1} / 03</span></div><div className="image-mat"><Image src={project.image} alt={project.alt} width={project.width} height={project.height} sizes="(max-width: 700px) calc(100vw - 80px), 500px" className="project-image" /></div></a><figcaption>{project.caption}</figcaption></figure>
-          <div className="project-copy"><p className="eyebrow">{project.category}</p><h3>{project.headline}</h3><p className="project-lead">{project.problem}</p><aside className="project-decision"><p className="project-decision-title">{project.decision}</p><p>{project.detail}</p></aside><p className="project-body">{project.body}</p><p className="project-status">{project.status}</p><a className="text-link" href={project.url} rel="noopener noreferrer">{t.visit} {project.name}<Arrow /></a></div>
+          <figure className="project-visual reveal"><a href={project.url} className="project-image-link" aria-label={`${t.visit} ${project.name}`} rel="noopener noreferrer"><div className="visual-heading"><span>{project.name}</span><span aria-hidden="true">0{index + 1} / 03</span></div><div className="image-mat"><Image src={project.image} alt={project.alt} width={project.width} height={project.height} sizes="(max-width: 700px) calc(100vw - 80px), 500px" className="project-image" /></div></a><figcaption>{project.caption}</figcaption></figure>
+          <div className="project-copy reveal"><p className="eyebrow">{project.category}</p><h3>{project.headline}</h3><p className="project-lead">{project.problem}</p><aside className="project-decision"><p className="project-decision-title">{project.decision}</p><p>{project.detail}</p></aside><p className="project-body">{project.body}</p><p className="project-status">{project.status}</p><a className="text-link" href={project.url} rel="noopener noreferrer">{t.visit} {project.name}<Arrow /></a></div>
         </article>)}
       </div></section>
       <section className="case-section section" aria-labelledby="case-title"><div className="wrap case-grid reveal"><div><SectionLabel number="02">{t.stopLabel}</SectionLabel><h2 id="case-title">{t.stopTitle}</h2><div className="case-rule" aria-hidden="true" /></div><div className="case-copy"><p>{t.stopIntro}</p><p>{t.stopDetail}</p><p className="case-conclusion">{t.stopConclusion}</p></div></div></section>
