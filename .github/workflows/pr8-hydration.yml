@@ -1,0 +1,116 @@
+name: PR8 one-off clean browser validation
+on:
+  push:
+    branches:
+      - validation/pr8-hydration
+    paths:
+      - '.github/workflows/pr8-hydration.yml'
+permissions:
+  contents: read
+jobs:
+  hydration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run lint
+      - run: node --test scripts/motion.test.mjs
+      - run: npm run build -- --webpack
+      - name: Install test-only browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run clean Chromium checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > /tmp/portfolio-http.log 2>&1 &
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from urllib.parse import urlsplit
+          class Handler(SimpleHTTPRequestHandler):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, directory="out", **kwargs)
+              def do_GET(self):
+                  if urlsplit(self.path).path.rstrip("/") == "/en":
+                      self.path = "/en.html"
+                  super().do_GET()
+          ThreadingHTTPServer(("127.0.0.1", 4173), Handler).serve_forever()
+          PY
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          let failures = 0;
+          for (const [label, origin] of [['baseline','https://joseahyeon.com'],['candidate','http://127.0.0.1:4173']]) {
+            for (const path of ['/', '/en']) {
+              for (const [width, height] of [[1280,900],[390,844]]) {
+                const context = await browser.newContext({viewport:{width,height}, reducedMotion:'no-preference'});
+                const page = await context.newPage();
+                const errors = [], hydration = [], scriptFailures = [];
+                page.on('pageerror', e => errors.push(e.message));
+                page.on('console', msg => { if (/hydration|hydrating|react error #418|react.dev\/errors\/418/i.test(msg.text())) hydration.push(msg.type()+': '+msg.text()); });
+                page.on('requestfailed', req => { if (req.resourceType()==='script') scriptFailures.push(req.url()+' '+req.failure()?.errorText); });
+                try {
+                  const res=await page.goto(origin+path,{waitUntil:'load',timeout:45000});
+                  assert.equal(res?.status(),200);
+                  await page.evaluate(()=>document.fonts.ready);
+                  if(label==='candidate') await page.waitForFunction(()=>document.querySelector('#hero-title')?.getAttribute('data-lines')==='ready',{},{timeout:10000});
+                  await page.waitForTimeout(1600);
+                  const snapshot=await page.evaluate(()=>({
+                    lang:document.documentElement.lang,
+                    hero:document.querySelector('#hero-title')?.textContent?.trim(),
+                    overflow:document.documentElement.scrollWidth>innerWidth+2,
+                    projects:document.querySelectorAll('.project').length,
+                    candidateWords:document.querySelectorAll('.hero-word').length,
+                    projectVisuals:document.querySelectorAll('.project-visual.reveal').length,
+                    tony:document.querySelector('.story-copy')?.textContent?.includes('Tony Hyeon')
+                  }));
+                  assert.equal(snapshot.lang,path==='/'?'es':'en');
+                  assert.ok(snapshot.hero);
+                  assert.equal(snapshot.projects,3);
+                  assert.equal(snapshot.overflow,false);
+                  assert.equal(snapshot.tony,true);
+                  if(label==='candidate'){
+                    assert.ok(snapshot.candidateWords>0);
+                    assert.equal(snapshot.projectVisuals,3);
+                    await page.locator('.nav-links a[href="#proyectos"]').click();
+                    await page.waitForFunction(()=>location.hash==='#proyectos');
+                    await page.waitForTimeout(700);
+                    assert.ok(await page.locator('#proyectos').isVisible());
+                  }
+                  assert.deepEqual(errors,[]);
+                  assert.deepEqual(hydration,[]);
+                  assert.deepEqual(scriptFailures,[]);
+                  console.log('PASS',label,path,width,JSON.stringify(snapshot));
+                } catch(e) { failures++; console.error('FAIL',label,path,width,e.message,JSON.stringify({errors,hydration,scriptFailures})); }
+                await context.close();
+              }
+            }
+          }
+          for(const path of ['/','/en']){
+            const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+            const page=await context.newPage();
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            try {
+              await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'load'});
+              await page.waitForTimeout(300);
+              assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
+              assert.equal(await page.locator('#hero-title').getAttribute('data-lines'),null);
+              assert.equal(await page.locator('.hero-word').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+              assert.deepEqual(errors,[]);
+              console.log('PASS candidate reduced motion',path);
+            } catch(e){failures++;console.error('FAIL reduced motion',path,e.message,JSON.stringify(errors));}
+            await context.close();
+          }
+          await browser.close();
+          if(failures) process.exitCode=1;
+          JS
