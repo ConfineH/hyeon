@@ -311,7 +311,7 @@
   /* Mask only the visual itself; the entire project and its links remain usable. */
   .project-visual.reveal[data-motion="entered"] { animation: premium-rise 640ms var(--motion-ease) both; }
   .project-visual[data-motion="entered"] .project-image {
-    animation: premium-image 780ms var(--motion-ease) 30ms both;
+    animation: premium-image 780ms var(--motion-ease) 30ms backwards;
   }
   .project-copy.reveal[data-motion="entered"] { animation: premium-rise 680ms var(--motion-ease) 70ms both; }
   .project-copy[data-motion="entered"] .project-decision::before {
