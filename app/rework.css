@@ -180,53 +180,60 @@
   }
 }
 
-/* Editorial motion: readable text throughout, native CSS, once per entry. */
-.hero-title-part {
-  display: block;
+/* Premium editorial exploration: no new fonts, images, or motion dependency.
+   Content is readable at first paint; only decorative elements start masked. */
+:root {
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-fast: 180ms;
+  --motion-ui: 280ms;
+  --motion-story: 680ms;
 }
-
-.hero-word {
-  display: inline-block;
-}
-
+.hero-title-part { display: block; }
+.hero-word { display: inline-block; }
 @media screen {
-  .nav-links a {
-    position: relative;
-  }
-
+  .site-header { box-shadow: 0 1px 0 #ffffff08; }
+  .navigation { position: relative; }
+  .nav-links a { position: relative; }
   .nav-links a::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     bottom: 4px;
-    height: 2px;
+    height: 1px;
     background: var(--khaki);
     transform: scaleX(0);
     transform-origin: left;
     pointer-events: none;
   }
-
-  .nav-links a[aria-current="location"] {
-    color: var(--khaki);
-  }
-
+  .nav-links a[aria-current="location"],
+  .language-switch a:focus-visible { color: var(--khaki); }
   .nav-links a[aria-current="location"]::after,
-  .nav-links a:focus-visible::after {
-    transform: scaleX(1);
+  .nav-links a:focus-visible::after { transform: scaleX(1); }
+  .hero { padding-block-start: clamp(68px, 7vw, 104px); }
+  .hero-copy > .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-
-  .language-switch a:focus-visible {
-    color: var(--khaki);
+  .hero-copy > .eyebrow::before {
+    content: "";
+    display: block;
+    flex: 0 0 22px;
+    height: 1px;
+    background: var(--khaki);
+    transform-origin: left;
   }
-
-  .project,
-  .hero-foot {
+  .hero-portrait { position: relative; }
+  .portrait-frame {
     position: relative;
-    border-top-color: transparent;
+    border-radius: 2px 2px 64px 2px;
+    outline: 1px solid #c6ad8055;
+    outline-offset: 7px;
+    box-shadow: 0 24px 48px #00000028;
   }
-
-  .project::before,
-  .hero-foot::before {
+  .hero-portrait figcaption { padding-top: 21px; }
+  .hero-foot, .project { position: relative; border-top-color: transparent; }
+  .hero-foot::before, .project::before {
     content: "";
     position: absolute;
     inset-inline: 0;
@@ -236,213 +243,255 @@
     transform-origin: left;
     pointer-events: none;
   }
-
-  .hero-foot::before {
-    background: #ffffff20;
+  .hero-foot::before { background: #ffffff29; }
+  .project-visual { position: relative; padding: 28px 28px 20px; }
+  .visual-heading { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #25292322; }
+  .image-mat { position: relative; border-radius: 3px; }
+  .project-image { transform-origin: center; }
+  .project-decision { position: relative; }
+  .project-decision::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -2px;
+    width: 2px;
+    background: currentColor;
+    color: inherit;
+    opacity: .25;
+    pointer-events: none;
+    transform-origin: top;
   }
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  /* Words on the same rendered line share a delay, measured after fonts load.
-     No clipped text, fixed line widths, or parent/child compounded transforms. */
-  .hero-copy,
-  .hero-portrait,
-  .hero-copy > h1,
-  .hero-copy > h1 em {
-    animation: none;
-  }
-
-  .hero-copy > .eyebrow {
-    animation: editorial-secondary 700ms var(--ease) both;
-  }
-
-  .hero-copy > h1[data-lines="ready"] .hero-word {
-    animation: editorial-type 1000ms var(--ease) both;
-    animation-delay: calc(var(--line, 0) * 140ms);
-  }
-
-  .hero-copy > .hero-intro {
-    animation: editorial-entry 850ms var(--ease) 280ms both;
-  }
-
-  .hero-actions {
-    animation: editorial-secondary 800ms var(--ease) 440ms both;
-  }
-
-  .hero-portrait .portrait-frame {
-    animation: editorial-portrait 1200ms var(--ease) 120ms both;
-  }
-
-  .portrait-frame img {
-    animation: editorial-portrait-image 1400ms var(--ease) 120ms both;
-  }
-
-  .hero-portrait figcaption,
-  .hero-foot {
-    animation: editorial-secondary 800ms var(--ease) 520ms both;
-  }
-
-  .hero-foot::before {
-    animation: editorial-rule 1100ms var(--ease) 300ms both;
-  }
-
-  .reveal {
-    transition: none;
-  }
-
-  .reveal[data-motion="entered"] {
-    animation: editorial-entry 850ms var(--ease) both;
-  }
-
-  .project.reveal[data-motion="entered"],
-  .case-grid.reveal[data-motion="entered"] {
-    animation: none;
-  }
-
-  .project-visual.reveal[data-motion="entered"] {
-    animation: editorial-visual 1100ms var(--ease) both;
-  }
-
-  .project-copy.reveal[data-motion="entered"],
-  .case-grid[data-motion="entered"] .case-copy {
-    animation: editorial-entry 950ms var(--ease) 140ms both;
-  }
-
-  .case-grid[data-motion="entered"] > div:first-child {
-    animation: editorial-entry 900ms var(--ease) both;
-  }
-
-  .project[data-motion="entered"]::before,
-  .case-grid[data-motion="entered"] .case-rule {
+  .section-heading .section-label { align-items: center; }
+  .section-heading .section-label::after {
+    content: "";
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+    opacity: .65;
     transform-origin: left;
-    animation: editorial-rule 1050ms var(--ease) both;
   }
-
-  .hero-copy:focus-within *,
-  .reveal:focus-within,
-  .reveal:focus-within *,
-  .reveal:focus-within::before {
-    animation: none;
+  .approach-list li { position: relative; }
+  .contact-email { transition: color var(--motion-fast) ease; }
+  .language-switch a { border-radius: 2px; }
+}
+@media screen and (max-width: 700px) {
+  .hero { padding-block-start: 42px; gap: 30px; }
+  .hero-copy > .eyebrow { gap: 8px; }
+  .hero-copy > .eyebrow::before { flex-basis: 16px; }
+  .portrait-frame { border-bottom-right-radius: 46px; outline-offset: 5px; }
+  .project-visual { padding: 14px 14px 10px; }
+  .visual-heading { padding-bottom: 8px; margin-bottom: 12px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* CSS-first welcome: avoids waiting for fonts or hydration to start the headline.
+     Two meaningful phrases, not word-by-word animation; no text is clipped. */
+  .hero-copy, .hero-portrait, .hero-copy > h1, .hero-copy > h1 em { animation: none; }
+  .hero-copy > .eyebrow { animation: premium-rise 480ms var(--motion-ease) both; }
+  .hero-copy > .eyebrow::before { animation: premium-line 600ms var(--motion-ease) both; }
+  .hero-copy > h1 > .hero-title-part {
+    animation: premium-title 720ms var(--motion-ease) 40ms both;
   }
-
-  .nav-links a,
-  .language-switch a {
-    transition: color 220ms ease, background 220ms ease;
+  .hero-copy > h1 > em.hero-title-part { animation-delay: 150ms; }
+  .hero-copy > .hero-intro { animation: premium-rise 600ms var(--motion-ease) 180ms both; }
+  .hero-actions { animation: premium-rise 520ms var(--motion-ease) 240ms both; }
+  .hero-portrait .portrait-frame { animation: premium-portrait 820ms var(--motion-ease) 60ms both; }
+  .portrait-frame img { animation: premium-zoom 920ms var(--motion-ease) 60ms both; }
+  .hero-portrait figcaption, .hero-foot { animation: premium-rise 560ms var(--motion-ease) 250ms both; }
+  .hero-foot::before { animation: premium-line 680ms var(--motion-ease) 200ms both; }
+  /* Scroll choreography: visible, progressive movement during entry rather
+     than a timed animation that can finish before the reader reaches it.
+     Text stays at full opacity; screenshots use modest opacity and translation.
+     The project article never translates, avoiding nested transforms. */
+  .reveal { transition: none; }
+  .reveal[data-motion="armed"]:not(.project) {
+    transform: translateY(24px);
   }
-
-  .nav-links a::after {
-    transition: transform 400ms var(--ease);
+  .reveal[data-motion="entered"]:not(.project) {
+    transform: none;
+    transition: transform 850ms cubic-bezier(.25,.46,.45,.94);
   }
-
+  .project-visual.reveal[data-motion="armed"] { transform: translateY(38px); opacity: .76; }
+  .project-visual.reveal[data-motion="entered"] {
+    opacity: 1;
+    transition: transform 920ms cubic-bezier(.25,.46,.45,.94), opacity 820ms ease-out;
+  }
+  .project-copy.reveal[data-motion="entered"] { transition-duration: 850ms; }
+  .project[data-motion="armed"]::before,
+  .section-heading[data-motion="armed"] .section-label::after,
+  .case-grid[data-motion="armed"] .case-rule { transform: scaleX(.24); }
+  .project[data-motion="entered"]::before,
+  .section-heading[data-motion="entered"] .section-label::after,
+  .case-grid[data-motion="entered"] .case-rule {
+    transform: scaleX(1);
+    transition: transform 850ms cubic-bezier(.25,.46,.45,.94);
+  }
+  .project-copy[data-motion="armed"] .project-decision::before { transform: scaleY(.35); }
+  .project-copy[data-motion="entered"] .project-decision::before {
+    transform: scaleY(1);
+    transition: transform 780ms cubic-bezier(.25,.46,.45,.94);
+  }
+  @media (max-width: 700px) {
+    .reveal[data-motion="armed"]:not(.project) { transform: translateY(20px); }
+    .project-visual.reveal[data-motion="armed"] { transform: translateY(32px); }
+  }
+  /* Progressive enhancement: both observer states use the same timeline.
+     The effect follows scroll position, even when scrolling very slowly.
+     On reverse scrolling the entry naturally reverses; no scroll interception.
+     Older browsers retain the prepared one-shot transition above. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 24%) {
+    .reveal[data-motion]:not(.project) {
+      transform: none;
+      transition: none;
+      animation: premium-scroll-text linear both;
+      animation-duration: auto;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 24%;
+    }
+    .project-visual.reveal[data-motion] {
+      opacity: 1;
+      transition: none;
+      animation: premium-scroll-visual linear both;
+      animation-duration: auto;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 28%;
+    }
+    /* Lines are decorative and stay visually connected to the content. */
+    .project[data-motion]::before,
+    .section-heading[data-motion] .section-label::after,
+    .case-grid[data-motion] .case-rule {
+      transform: scaleX(1);
+      transition: none;
+      animation: none;
+    }
+    .project-copy[data-motion] .project-decision::before {
+      transform: scaleY(1);
+      transition: none;
+      animation: none;
+    }
+    @keyframes premium-scroll-text {
+      from { transform: translateY(24px); }
+      to { transform: translateY(0); }
+    }
+    @keyframes premium-scroll-visual {
+      from { transform: translateY(42px); opacity: .70; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 700px) {
+      @keyframes premium-scroll-text {
+        from { transform: translateY(22px); }
+        to { transform: translateY(0); }
+      }
+      @keyframes premium-scroll-visual {
+        from { transform: translateY(36px); opacity: .72; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    }
+  }
+  /* Focus and anchor targets always bypass decorative motion. */
+  .hero-copy:focus-within *, .reveal:focus-within, .reveal:focus-within *,
+  .reveal:focus-within::before, .reveal:focus-within *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal[data-motion]:focus-within:not(.project) { transform: none; opacity: 1; }
+  .reveal:focus-within::before, .reveal:focus-within *::before,
+  .reveal:focus-within .case-rule { transform: none; }
+  .nav-links a, .language-switch a { transition: color var(--motion-fast) ease, background var(--motion-fast) ease; }
+  .nav-links a::after { transition: transform var(--motion-ui) var(--motion-ease); }
   .button-primary {
-    transition: background 220ms ease, transform 320ms var(--ease), box-shadow 320ms var(--ease);
+    transition: background var(--motion-fast) ease, transform var(--motion-ui) var(--motion-ease);
   }
-
-  .button-primary:focus-visible {
-    box-shadow: 0 0 0 5px #d2bb9233;
-  }
-
-  .button-primary:active {
-    transform: translateY(0) scale(.96);
-  }
-
-  .text-link:after {
-    transition: transform 360ms var(--ease), opacity 220ms ease;
-  }
-
-  .arrow {
-    transition: transform 360ms var(--ease);
-  }
-
-  .image-mat {
-    transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
-  }
-
-  @keyframes editorial-type {
-    from { opacity: .72; transform: translateY(32px); }
+  .button-primary:active { transform: scale(.97); transition-duration: 100ms; }
+  .text-link:after { transition: transform var(--motion-ui) var(--motion-ease), opacity var(--motion-fast) ease; }
+  .arrow { transition: transform var(--motion-ui) var(--motion-ease); }
+  .image-mat { transition: transform 360ms var(--motion-ease); }
+  .project-image-link .project-image { transition: transform 480ms var(--motion-ease); }
+  @keyframes premium-title {
+    from { opacity: .72; transform: translateY(25px); }
     to { opacity: 1; transform: translateY(0); }
   }
-
-  @keyframes editorial-secondary {
-    from { opacity: .75; transform: translateY(18px); }
+  @keyframes premium-rise {
+    from { opacity: .76; transform: translateY(18px); }
     to { opacity: 1; transform: translateY(0); }
   }
-
-  @keyframes editorial-portrait {
-    from { clip-path: inset(0 0 78% 0); }
-    to { clip-path: inset(0); }
+  @keyframes premium-portrait {
+    from { opacity: .84; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-
-  @keyframes editorial-portrait-image {
-    from { transform: scale(1.075); }
+  @keyframes premium-zoom {
+    from { transform: scale(1.055); }
     to { transform: scale(1); }
   }
-
-  @keyframes editorial-entry {
-    from { opacity: .75; transform: translateY(28px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes editorial-visual {
-    from { opacity: .8; clip-path: inset(0 10% 12% 0); transform: translateY(32px); }
-    to { opacity: 1; clip-path: inset(0); transform: translateY(0); }
-  }
-
-  @keyframes editorial-rule {
-    from { transform: scaleX(.08); }
+  @keyframes premium-line {
+    from { transform: scaleX(.05); }
     to { transform: scaleX(1); }
   }
+  /* Optional native progress indicator; unsupported browsers simply show no bar. */
+  @supports (animation-timeline: scroll(root block)) {
+    .site-header::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--khaki);
+      transform-origin: left;
+      pointer-events: none;
+      animation: premium-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes premium-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
 }
-
 @media screen and (hover: hover) and (pointer: fine) {
-  .nav-links a:hover::after {
-    transform: scaleX(1);
-  }
-
-  .language-switch a:hover {
-    color: var(--khaki);
-    background: #ffffff0a;
-  }
-
-  .project-image-link:focus-visible .image-mat {
-    box-shadow: 0 18px 30px #25292320;
-  }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .language-switch a:hover { color: var(--khaki); background: #ffffff0a; }
+  .contact-email:hover { color: #776749; }
 }
-
 @media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .button-primary:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px #00000020;
-  }
-
-  a:hover .arrow {
-    transform: translate(4px, -4px);
-  }
-
-  .hero-actions .button-primary:hover .arrow {
-    transform: translateY(4px);
-  }
-
-  .project-image-link:hover .image-mat {
-    transform: translateY(-7px);
-  }
+  .button-primary:hover:not(:active) { transform: translateY(-2px); }
+  a:hover .arrow { transform: translate(3px,-3px); }
+  .hero-actions .button-primary:hover .arrow { transform: translateY(3px); }
+  .project-image-link:hover .image-mat { transform: translateY(-3px); }
+  .project-image-link:hover .project-image { transform: scale(1.018); }
+  .text-link:hover::after { transform: scaleX(1); opacity: .9; }
 }
-
 @media screen and (hover: none) {
-  .button-primary:hover,
-  a:hover .arrow,
-  .project-image-link:hover .image-mat,
-  .text-link:hover::after {
-    transform: none;
-  }
+  .button-primary:hover:not(:active), a:hover .arrow,
+  .project-image-link:hover .image-mat, .text-link:hover::after { transform: none; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  .button-primary:hover, .button-primary:active, a:hover .arrow,
+  .project-image-link:hover .image-mat, .text-link:hover::after { transform: none; }
 }
 
-@media screen and (prefers-reduced-motion: reduce) {
-  .button-primary:hover,
-  .button-primary:active,
-  a:hover .arrow,
-  .project-image-link:hover .image-mat,
-  .text-link:hover::after {
-    transform: none;
-  }
+/* Release refinement: readable secondary type and a stable, inexpensive header.
+   V2.2 entry choreography remains untouched. */
+@media screen {
+  .site-header { background: var(--night); backdrop-filter: none; }
+  .section-label, .eyebrow { font-size: .75rem; letter-spacing: .105em; }
+  .hero .eyebrow { font-size: .75rem; }
+  .hero-portrait figcaption, .project-visual figcaption { font-size: .75rem; line-height: 1.55; }
+  .visual-heading > span:last-child, .hero-foot, .footer-note { font-size: .72rem; }
+  .signal-label, .signal-kicker { font-size: .75rem; }
+  .signal-when, .experience-role p { font-size: .8rem; }
+  .project-status { display: flex; flex-direction: column; gap: 5px; font-size: .875rem; line-height: 1.5; }
+  .status-label { font-size: .72rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: #50594b; }
+  .contact-links > div { flex-wrap: wrap; column-gap: 24px; row-gap: 0; }
+  .section-heading > p { max-width: 62ch; }
+  .experience-row > p, .approach-list p { font-size: .95rem; }
+  .nav-links a, .language-switch a { min-height: 44px; }
+  .nav-links a:focus-visible, .language-switch a:focus-visible, .hero a:focus-visible, .approach-section a:focus-visible { outline-color: #e5d1ac; }
+}
+@media screen and (max-width: 700px) {
+  .hero .eyebrow { font-size: .68rem; }
+  .section-label, .eyebrow { font-size: .7rem; }
+  .project-copy .eyebrow { font-size: .7rem; }
+  .nav-links { font-size: .75rem; gap: 8px; }
+  .hero-foot { font-size: .7rem; }
+  .contact-links > div { column-gap: 18px; }
+}
+@media screen and (max-width: 360px) {
+  .nav-links { font-size: .7rem; }
+  .nav-links a { gap: 4px; }
 }

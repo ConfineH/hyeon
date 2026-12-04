@@ -6,27 +6,6 @@ export function Motion() {
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const elements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
-    const title = document.getElementById("hero-title");
-    const heroCopy = document.querySelector<HTMLElement>(".hero-copy");
-    let titleMotionAllowed = !preference.matches && !window.location.hash;
-    const stopTitleMotion = () => {
-      titleMotionAllowed = false;
-      title?.removeAttribute("data-lines");
-    };
-    // Measure real rendered rows after fonts settle; words retain their natural wrapping.
-    document.fonts.ready.then(() => {
-      if (!titleMotionAllowed || preference.matches || window.location.hash || heroCopy?.contains(document.activeElement)) return;
-      const words = Array.from(title?.querySelectorAll<HTMLElement>(".hero-word") ?? []);
-      const tops = words.map(word => word.getBoundingClientRect().top);
-      let rowTop = -Infinity;
-      let line = -1;
-      for (const [index, word] of words.entries()) {
-        const top = tops[index];
-        if (Math.abs(top - rowTop) > 1) { rowTop = top; line += 1; }
-        word.style.setProperty("--line", String(line));
-      }
-      if (words.length) title?.setAttribute("data-lines", "ready");
-    });
     const header = document.querySelector<HTMLElement>(".site-header");
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]'));
     const destinations = links.flatMap(link => {
@@ -63,8 +42,9 @@ export function Motion() {
     window.addEventListener("pageshow", scheduleNavigation);
     scheduleNavigation();
 
-    // Progressive enhancement: content is never hidden before hydration or while waiting
-    // for the observer. Animate only once, on entry, from a mostly visible state.
+    // Prepare offscreen elements before they appear. In browsers with native
+    // view timelines both states share the scroll-linked animation; elsewhere
+    // release the prepared one-shot transition at the viewport boundary.
     let observer: IntersectionObserver | undefined;
     const seen = new Set<Element>();
     let motionEnabled = false;
@@ -89,7 +69,6 @@ export function Motion() {
       if (target) showTarget(target);
     };
     const stopMotion = () => {
-      stopTitleMotion();
       motionEnabled = false;
       observer?.disconnect();
       elements.forEach(element => element.removeAttribute("data-motion"));
@@ -100,18 +79,21 @@ export function Motion() {
           if (!entry.isIntersecting || !motionEnabled || seen.has(entry.target)) continue;
           observer?.unobserve(entry.target);
           seen.add(entry.target);
-          if (!preference.matches && !entry.target.contains(document.activeElement)) {
+          if (!preference.matches && !entry.target.contains(document.activeElement) && entry.target.getAttribute("data-motion") === "armed") {
             entry.target.setAttribute("data-motion", "entered");
+          } else {
+            entry.target.removeAttribute("data-motion");
           }
         }
-      }, { threshold: 0, rootMargin: "0px 0px -24px 0px" });
+      }, { threshold: 0, rootMargin: "0px 0px 0px 0px" });
     }
     const observeRemaining = () => {
       if (preference.matches || !observer) return;
       motionEnabled = true;
       for (const element of elements) {
         if (seen.has(element)) continue;
-        if (element.getBoundingClientRect().top >= window.innerHeight && !element.contains(document.activeElement)) {
+        if (element.getBoundingClientRect().top >= window.innerHeight + 32 && !element.contains(document.activeElement)) {
+          element.setAttribute("data-motion", "armed");
           observer.observe(element);
         } else {
           showElement(element);
@@ -122,17 +104,14 @@ export function Motion() {
     observeRemaining();
     const showFocused = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLElement)) return;
-      if (heroCopy?.contains(event.target)) stopTitleMotion();
       // Match :focus-within cancellation so sibling animations cannot replay on blur.
       showTarget(event.target, true);
     };
     const onHashChange = () => {
-      stopTitleMotion();
       showHashTarget();
       scheduleNavigation();
     };
     const onPreferenceChange = () => {
-      stopTitleMotion();
       if (preference.matches) stopMotion();
       else observeRemaining();
     };
