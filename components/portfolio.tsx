@@ -19,14 +19,14 @@ export function Portfolio({ language }: { language: Language }) {
     { name: "Fachada", category: t.housing, image: "/projects/fachada.jpg", alt: t.fachadaAlt, caption: t.fachadaCaption, headline: t.fachadaTitle, problem: t.fachadaProblem, body: t.fachada, decision: t.fachadaDecision, detail: t.fachadaDetail, status: t.fachadaStatus, url: site.links.fachada, width: 1130, height: 760, theme: "slate" },
   ];
   return <>
-    <Motion />
+    <Motion key={language} />
     <a className="skip-link" href="#contenido">{t.skip}</a>
     <header className="site-header"><nav className="wrap navigation" aria-label={t.navigation}>
       <Link className="wordmark" href={language === "es" ? "/" : "/en"} prefetch={false}>José Antonio Hyeon<span className="wordmark-dot" aria-hidden="true">.</span></Link>
       <div className="nav-links"><a href="#proyectos">{t.projects}</a><a href="#trayectoria">{t.experience}</a><a href="#escribir">{t.contact}<Arrow /></a></div>
       <div className="language-switch" aria-label={t.language}><Link href="/" hrefLang="es" lang="es" aria-label="Español" aria-current={language === "es" ? "page" : undefined} prefetch={false}>ES</Link><span aria-hidden="true">/</span><Link href="/en" hrefLang="en" lang="en" aria-label="English" aria-current={language === "en" ? "page" : undefined} prefetch={false}>EN</Link></div>
     </nav></header>
-    <main id="contenido">
+    <main id="contenido" key={language}>
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow">{t.role}</p><h1 id="hero-title"><span className="hero-title-part"><TitleWords>{t.title}</TitleWords></span>{" "}<em className="hero-title-part"><TitleWords>{t.titleEnd}</TitleWords></em></h1><p className="hero-intro">{t.intro}</p><div className="hero-actions"><a className="button button-primary" href="#proyectos">{t.primary}<span className="arrow" aria-hidden="true">↓</span></a><a className="text-link" href={cv}>{t.cv}<Arrow /></a></div></div>
         <figure className="hero-portrait"><div className="portrait-frame"><Image src="/jose-hyeon-retouched.jpg" alt="José Antonio Hyeon" width={1000} height={1000} sizes="(max-width: 700px) 200px, (max-width: 1000px) 280px, 360px" priority /></div><figcaption>{t.portraitCaption}</figcaption></figure>
@@ -60,6 +60,6 @@ export function Portfolio({ language }: { language: Language }) {
         </div></div>
       </div></section>
     </main>
-    <footer id="escribir" className="section"><div className="wrap"><div className="footer-main reveal"><div><p className="eyebrow">{t.contact}</p><h2>{t.closing}</h2><p>{t.closingText}</p></div><div className="contact-links"><a className="contact-email" href={`mailto:${site.email}`}>{site.email}<Arrow /></a><div><a className="text-link" href={site.links.linkedin} rel="me noopener noreferrer">LinkedIn<Arrow /></a><a className="text-link" href={cv}>{t.cv}<Arrow /></a></div></div></div><div className="footer-note"><span>{t.footer}</span><span>{t.footerNote}</span><span>Madrid · ES / EN</span></div></div></footer>
+    <footer id="escribir" className="section" key={language}><div className="wrap"><div className="footer-main reveal"><div><p className="eyebrow">{t.contact}</p><h2>{t.closing}</h2><p>{t.closingText}</p></div><div className="contact-links"><a className="contact-email" href={`mailto:${site.email}`}>{site.email}<Arrow /></a><div><a className="text-link" href={site.links.linkedin} rel="me noopener noreferrer">LinkedIn<Arrow /></a><a className="text-link" href={cv}>{t.cv}<Arrow /></a></div></div></div><div className="footer-note"><span>{t.footer}</span><span>{t.footerNote}</span><span>Madrid · ES / EN</span></div></div></footer>
   </>;
 }
