@@ -298,40 +298,56 @@
   .portrait-frame img { animation: premium-zoom 920ms var(--motion-ease) 60ms both; }
   .hero-portrait figcaption, .hero-foot { animation: premium-rise 560ms var(--motion-ease) 250ms both; }
   .hero-foot::before { animation: premium-line 680ms var(--motion-ease) 200ms both; }
+  /* Scroll motion is prepared only well outside the viewport. The observer
+     releases that state early, rather than applying a keyframe to visible content.
+     Text stays at full opacity, parent and child transforms never compound. */
   .reveal { transition: none; }
-  .reveal[data-motion="entered"] { animation: premium-rise var(--motion-story) var(--motion-ease) both; }
-  .project.reveal[data-motion="entered"], .case-grid.reveal[data-motion="entered"],
-  .story-grid.reveal[data-motion="entered"], .footer-main.reveal[data-motion="entered"] { animation: none; }
-  .project[data-motion="entered"]::before, .case-grid[data-motion="entered"] .case-rule {
-    animation: premium-line 680ms var(--motion-ease) both;
+  .reveal[data-motion="armed"]:not(.project) {
+    transform: translateY(14px);
   }
-  .section-heading[data-motion="entered"] .section-label::after {
-    animation: premium-line 600ms var(--motion-ease) 40ms both;
+  .reveal[data-motion="entered"]:not(.project) {
+    transform: none;
+    transition: transform 620ms cubic-bezier(.25,.46,.45,.94);
   }
-  /* Mask only the visual itself; the entire project and its links remain usable. */
-  .project-visual.reveal[data-motion="entered"] { animation: premium-rise 640ms var(--motion-ease) both; }
-  .project-visual[data-motion="entered"] .project-image {
-    animation: premium-image 780ms var(--motion-ease) 30ms backwards;
+  .project-visual.reveal[data-motion="armed"] { transform: translateY(18px); opacity: .9; }
+  .project-visual.reveal[data-motion="entered"] {
+    opacity: 1;
+    transition: transform 720ms cubic-bezier(.25,.46,.45,.94),
+                opacity 580ms ease-out;
   }
-  .project-copy.reveal[data-motion="entered"] { animation: premium-rise 680ms var(--motion-ease) 70ms both; }
+  .project-copy.reveal[data-motion="entered"] {
+    transition-duration: 660ms;
+  }
+  .project[data-motion="armed"]::before,
+  .section-heading[data-motion="armed"] .section-label::after,
+  .case-grid[data-motion="armed"] .case-rule {
+    transform: scaleX(.3);
+  }
+  .project[data-motion="entered"]::before,
+  .section-heading[data-motion="entered"] .section-label::after,
+  .case-grid[data-motion="entered"] .case-rule {
+    transform: scaleX(1);
+    transition: transform 720ms cubic-bezier(.25,.46,.45,.94);
+  }
+  .project-copy[data-motion="armed"] .project-decision::before { transform: scaleY(.5); }
   .project-copy[data-motion="entered"] .project-decision::before {
-    animation: premium-down 600ms var(--motion-ease) 130ms both;
+    transform: scaleY(1);
+    transition: transform 640ms cubic-bezier(.25,.46,.45,.94);
   }
-  .case-grid[data-motion="entered"] > div:first-child,
-  .story-grid[data-motion="entered"] > div:first-child,
-  .footer-main[data-motion="entered"] > div:first-child {
-    animation: premium-rise 640ms var(--motion-ease) both;
-  }
-  .case-grid[data-motion="entered"] .case-copy,
-  .story-grid[data-motion="entered"] .story-copy,
-  .footer-main[data-motion="entered"] .contact-links {
-    animation: premium-rise 640ms var(--motion-ease) 90ms both;
-  }
-  .approach-list li:nth-child(2)[data-motion="entered"] { animation-delay: 50ms; }
-  .approach-list li:nth-child(3)[data-motion="entered"] { animation-delay: 100ms; }
-  /* Keyboard users can interrupt any entrance; no stale hidden/animated targets. */
+  /* No mask or internal zoom on screenshots during reading. Static text and
+     images are the fallback. Focus and deep links bypass the effect. */
   .hero-copy:focus-within *, .reveal:focus-within, .reveal:focus-within *,
-  .reveal:focus-within::before, .reveal:focus-within *::before { animation: none; }
+  .reveal:focus-within::before, .reveal:focus-within *::before {
+    animation: none;
+    transition: none;
+  }
+  .reveal[data-motion]:focus-within:not(.project) { transform: none; opacity: 1; }
+  .reveal:focus-within::before, .reveal:focus-within *::before,
+  .reveal:focus-within .case-rule { transform: none; }
+  @media (max-width: 700px) {
+    .reveal[data-motion="armed"]:not(.project) { transform: translateY(10px); }
+    .project-visual.reveal[data-motion="armed"] { transform: translateY(14px); }
+  }
   .nav-links a, .language-switch a { transition: color var(--motion-fast) ease, background var(--motion-fast) ease; }
   .nav-links a::after { transition: transform var(--motion-ui) var(--motion-ease); }
   .button-primary {
@@ -358,17 +374,9 @@
     from { transform: scale(1.055); }
     to { transform: scale(1); }
   }
-  @keyframes premium-image {
-    from { opacity: .82; clip-path: inset(0 0 14% 0); transform: scale(1.025); }
-    to { opacity: 1; clip-path: inset(0); transform: scale(1); }
-  }
   @keyframes premium-line {
     from { transform: scaleX(.05); }
     to { transform: scaleX(1); }
-  }
-  @keyframes premium-down {
-    from { transform: scaleY(.1); }
-    to { transform: scaleY(1); }
   }
   /* Optional native progress indicator; unsupported browsers simply show no bar. */
   @supports (animation-timeline: scroll(root block)) {

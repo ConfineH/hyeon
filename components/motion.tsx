@@ -42,8 +42,9 @@ export function Motion() {
     window.addEventListener("pageshow", scheduleNavigation);
     scheduleNavigation();
 
-    // Progressive enhancement: content is never hidden before hydration or while waiting
-    // for the observer. Animate only once, on entry, from a mostly visible state.
+    // Progressive enhancement: prepare only offscreen elements with a safety
+    // margin. Release before they cross the viewport; never reset visible content.
+    // Two states use transitions, not keyframes applied at the moment of entry.
     let observer: IntersectionObserver | undefined;
     const seen = new Set<Element>();
     let motionEnabled = false;
@@ -78,18 +79,21 @@ export function Motion() {
           if (!entry.isIntersecting || !motionEnabled || seen.has(entry.target)) continue;
           observer?.unobserve(entry.target);
           seen.add(entry.target);
-          if (!preference.matches && !entry.target.contains(document.activeElement)) {
+          if (!preference.matches && !entry.target.contains(document.activeElement) && entry.target.getAttribute("data-motion") === "armed") {
             entry.target.setAttribute("data-motion", "entered");
+          } else {
+            entry.target.removeAttribute("data-motion");
           }
         }
-      }, { threshold: 0, rootMargin: "0px 0px -40px 0px" });
+      }, { threshold: 0, rootMargin: "0px 0px 96px 0px" });
     }
     const observeRemaining = () => {
       if (preference.matches || !observer) return;
       motionEnabled = true;
       for (const element of elements) {
         if (seen.has(element)) continue;
-        if (element.getBoundingClientRect().top >= window.innerHeight && !element.contains(document.activeElement)) {
+        if (element.getBoundingClientRect().top >= window.innerHeight + 160 && !element.contains(document.activeElement)) {
+          element.setAttribute("data-motion", "armed");
           observer.observe(element);
         } else {
           showElement(element);
