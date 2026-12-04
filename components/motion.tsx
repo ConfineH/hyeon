@@ -42,9 +42,9 @@ export function Motion() {
     window.addEventListener("pageshow", scheduleNavigation);
     scheduleNavigation();
 
-    // Progressive enhancement: prepare only offscreen elements with a safety
-    // margin. Release before they cross the viewport; never reset visible content.
-    // Two states use transitions, not keyframes applied at the moment of entry.
+    // Prepare offscreen elements before they appear. In browsers with native
+    // view timelines both states share the scroll-linked animation; elsewhere
+    // release the prepared one-shot transition at the viewport boundary.
     let observer: IntersectionObserver | undefined;
     const seen = new Set<Element>();
     let motionEnabled = false;
@@ -85,14 +85,14 @@ export function Motion() {
             entry.target.removeAttribute("data-motion");
           }
         }
-      }, { threshold: 0, rootMargin: "0px 0px 96px 0px" });
+      }, { threshold: 0, rootMargin: "0px 0px 0px 0px" });
     }
     const observeRemaining = () => {
       if (preference.matches || !observer) return;
       motionEnabled = true;
       for (const element of elements) {
         if (seen.has(element)) continue;
-        if (element.getBoundingClientRect().top >= window.innerHeight + 160 && !element.contains(document.activeElement)) {
+        if (element.getBoundingClientRect().top >= window.innerHeight + 32 && !element.contains(document.activeElement)) {
           element.setAttribute("data-motion", "armed");
           observer.observe(element);
         } else {

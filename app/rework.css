@@ -298,56 +298,104 @@
   .portrait-frame img { animation: premium-zoom 920ms var(--motion-ease) 60ms both; }
   .hero-portrait figcaption, .hero-foot { animation: premium-rise 560ms var(--motion-ease) 250ms both; }
   .hero-foot::before { animation: premium-line 680ms var(--motion-ease) 200ms both; }
-  /* Scroll motion is prepared only well outside the viewport. The observer
-     releases that state early, rather than applying a keyframe to visible content.
-     Text stays at full opacity, parent and child transforms never compound. */
+  /* Scroll choreography: visible, progressive movement during entry rather
+     than a timed animation that can finish before the reader reaches it.
+     Text stays at full opacity; screenshots use modest opacity and translation.
+     The project article never translates, avoiding nested transforms. */
   .reveal { transition: none; }
   .reveal[data-motion="armed"]:not(.project) {
-    transform: translateY(14px);
+    transform: translateY(24px);
   }
   .reveal[data-motion="entered"]:not(.project) {
     transform: none;
-    transition: transform 620ms cubic-bezier(.25,.46,.45,.94);
+    transition: transform 850ms cubic-bezier(.25,.46,.45,.94);
   }
-  .project-visual.reveal[data-motion="armed"] { transform: translateY(18px); opacity: .9; }
+  .project-visual.reveal[data-motion="armed"] { transform: translateY(38px); opacity: .76; }
   .project-visual.reveal[data-motion="entered"] {
     opacity: 1;
-    transition: transform 720ms cubic-bezier(.25,.46,.45,.94),
-                opacity 580ms ease-out;
+    transition: transform 920ms cubic-bezier(.25,.46,.45,.94), opacity 820ms ease-out;
   }
-  .project-copy.reveal[data-motion="entered"] {
-    transition-duration: 660ms;
-  }
+  .project-copy.reveal[data-motion="entered"] { transition-duration: 850ms; }
   .project[data-motion="armed"]::before,
   .section-heading[data-motion="armed"] .section-label::after,
-  .case-grid[data-motion="armed"] .case-rule {
-    transform: scaleX(.3);
-  }
+  .case-grid[data-motion="armed"] .case-rule { transform: scaleX(.24); }
   .project[data-motion="entered"]::before,
   .section-heading[data-motion="entered"] .section-label::after,
   .case-grid[data-motion="entered"] .case-rule {
     transform: scaleX(1);
-    transition: transform 720ms cubic-bezier(.25,.46,.45,.94);
+    transition: transform 850ms cubic-bezier(.25,.46,.45,.94);
   }
-  .project-copy[data-motion="armed"] .project-decision::before { transform: scaleY(.5); }
+  .project-copy[data-motion="armed"] .project-decision::before { transform: scaleY(.35); }
   .project-copy[data-motion="entered"] .project-decision::before {
     transform: scaleY(1);
-    transition: transform 640ms cubic-bezier(.25,.46,.45,.94);
+    transition: transform 780ms cubic-bezier(.25,.46,.45,.94);
   }
-  /* No mask or internal zoom on screenshots during reading. Static text and
-     images are the fallback. Focus and deep links bypass the effect. */
+  @media (max-width: 700px) {
+    .reveal[data-motion="armed"]:not(.project) { transform: translateY(20px); }
+    .project-visual.reveal[data-motion="armed"] { transform: translateY(32px); }
+  }
+  /* Progressive enhancement: both observer states use the same timeline.
+     The effect follows scroll position, even when scrolling very slowly.
+     On reverse scrolling the entry naturally reverses; no scroll interception.
+     Older browsers retain the prepared one-shot transition above. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 24%) {
+    .reveal[data-motion]:not(.project) {
+      transform: none;
+      transition: none;
+      animation: premium-scroll-text linear both;
+      animation-duration: auto;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 24%;
+    }
+    .project-visual.reveal[data-motion] {
+      opacity: 1;
+      transition: none;
+      animation: premium-scroll-visual linear both;
+      animation-duration: auto;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 28%;
+    }
+    /* Lines are decorative and stay visually connected to the content. */
+    .project[data-motion]::before,
+    .section-heading[data-motion] .section-label::after,
+    .case-grid[data-motion] .case-rule {
+      transform: scaleX(1);
+      transition: none;
+      animation: none;
+    }
+    .project-copy[data-motion] .project-decision::before {
+      transform: scaleY(1);
+      transition: none;
+      animation: none;
+    }
+    @keyframes premium-scroll-text {
+      from { transform: translateY(24px); }
+      to { transform: translateY(0); }
+    }
+    @keyframes premium-scroll-visual {
+      from { transform: translateY(42px); opacity: .70; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 700px) {
+      @keyframes premium-scroll-text {
+        from { transform: translateY(22px); }
+        to { transform: translateY(0); }
+      }
+      @keyframes premium-scroll-visual {
+        from { transform: translateY(36px); opacity: .72; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    }
+  }
+  /* Focus and anchor targets always bypass decorative motion. */
   .hero-copy:focus-within *, .reveal:focus-within, .reveal:focus-within *,
   .reveal:focus-within::before, .reveal:focus-within *::before {
-    animation: none;
-    transition: none;
+    animation: none !important;
+    transition: none !important;
   }
   .reveal[data-motion]:focus-within:not(.project) { transform: none; opacity: 1; }
   .reveal:focus-within::before, .reveal:focus-within *::before,
   .reveal:focus-within .case-rule { transform: none; }
-  @media (max-width: 700px) {
-    .reveal[data-motion="armed"]:not(.project) { transform: translateY(10px); }
-    .project-visual.reveal[data-motion="armed"] { transform: translateY(14px); }
-  }
   .nav-links a, .language-switch a { transition: color var(--motion-fast) ease, background var(--motion-fast) ease; }
   .nav-links a::after { transition: transform var(--motion-ui) var(--motion-ease); }
   .button-primary {
