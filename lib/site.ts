@@ -43,7 +43,7 @@ export const site = {
     },
   },
   links: {
-    migajas: "https://migajas.vercel.app",
+    migajas: "https://migajas.org",
     meantTo: "https://www.mnto.app",
     fachada: "https://fachada.app",
     siQuiero: "https://siquiero.vercel.app",
