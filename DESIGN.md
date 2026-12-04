@@ -17,3 +17,6 @@ The owner reported a perceptible tick or abrupt jump while scrolling. Code revie
 
 ### Scroll-linked exploration (V2.2)
 Owner feedback on V2.1: motion was barely visible except for the welcome. The 96px early release could complete before slow scrolling reached the content. V2.2 uses feature-detected CSS view timelines for prepared offscreen content; text translates up to 24px, project captures up to 42px with opacity from .70 to 1 (mobile 22/36px). Animation progresses over the entry/first part of the view range, naturally reverses when scrolling back. No animated clipping, no nested article transforms, no scroll hijacking. The compatibility fallback uses prepared transitions released at the viewport boundary instead of early. Focus, deep links, reduced motion and initial visible content remain safe. Real-device comparison and performance testing pending; no claim of validated smoothness and no production release.
+
+### Release refinement (V2.3 candidate)
+Preserve approved headline and V2.2 movement. Strengthen introduction, shorten project cards, identify project status, correct Migajas educational scope, add GitHub contact link, enlarge small labels and captions, remove backdrop blur on sticky header. See RELEASE-CHECKLIST.md for evidence and unclosed real-browser gates.

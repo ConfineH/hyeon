@@ -464,3 +464,34 @@
   .button-primary:hover, .button-primary:active, a:hover .arrow,
   .project-image-link:hover .image-mat, .text-link:hover::after { transform: none; }
 }
+
+/* Release refinement: readable secondary type and a stable, inexpensive header.
+   V2.2 entry choreography remains untouched. */
+@media screen {
+  .site-header { background: var(--night); backdrop-filter: none; }
+  .section-label, .eyebrow { font-size: .75rem; letter-spacing: .105em; }
+  .hero .eyebrow { font-size: .75rem; }
+  .hero-portrait figcaption, .project-visual figcaption { font-size: .75rem; line-height: 1.55; }
+  .visual-heading > span:last-child, .hero-foot, .footer-note { font-size: .72rem; }
+  .signal-label, .signal-kicker { font-size: .75rem; }
+  .signal-when, .experience-role p { font-size: .8rem; }
+  .project-status { display: flex; flex-direction: column; gap: 5px; font-size: .875rem; line-height: 1.5; }
+  .status-label { font-size: .72rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: #50594b; }
+  .contact-links > div { flex-wrap: wrap; column-gap: 24px; row-gap: 0; }
+  .section-heading > p { max-width: 62ch; }
+  .experience-row > p, .approach-list p { font-size: .95rem; }
+  .nav-links a, .language-switch a { min-height: 44px; }
+  .nav-links a:focus-visible, .language-switch a:focus-visible, .hero a:focus-visible, .approach-section a:focus-visible { outline-color: #e5d1ac; }
+}
+@media screen and (max-width: 700px) {
+  .hero .eyebrow { font-size: .68rem; }
+  .section-label, .eyebrow { font-size: .7rem; }
+  .project-copy .eyebrow { font-size: .7rem; }
+  .nav-links { font-size: .75rem; gap: 8px; }
+  .hero-foot { font-size: .7rem; }
+  .contact-links > div { column-gap: 18px; }
+}
+@media screen and (max-width: 360px) {
+  .nav-links { font-size: .7rem; }
+  .nav-links a { gap: 4px; }
+}
