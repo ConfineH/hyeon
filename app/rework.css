@@ -282,26 +282,27 @@
   .project-visual { padding: 14px 14px 10px; }
   .visual-heading { padding-bottom: 8px; margin-bottom: 12px; }
 }
+@property --welcome-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* One visible entrance starts in CSS before hydration. Every part shares
-     the same timeline; nothing restarts when fonts or JavaScript arrive. */
-  .hero-copy { animation: none; }
+  /* The document survives hydration recovery. Hero nodes inherit its current
+     progress instead of restarting their own animations when replaced. */
+  html[data-welcome="play"] {
+    animation: premium-welcome-progress 700ms var(--motion-ease) both;
+  }
+  .hero-copy, .hero-portrait { animation: none; }
   .hero-copy > .eyebrow,
   .hero-copy > h1 > .hero-title-part,
   .hero-copy > .hero-intro,
   .hero-actions,
   .hero-portrait,
   .hero-foot {
-    animation: premium-welcome 700ms var(--motion-ease) both;
-  }
-  /* A refresh replaces an already-visible document: do not hide it again. */
-  html[data-welcome="skip"] .hero-copy > .eyebrow,
-  html[data-welcome="skip"] .hero-copy > h1 > .hero-title-part,
-  html[data-welcome="skip"] .hero-copy > .hero-intro,
-  html[data-welcome="skip"] .hero-actions,
-  html[data-welcome="skip"] .hero-portrait,
-  html[data-welcome="skip"] .hero-foot {
     animation: none;
+    opacity: var(--welcome-progress, 1);
+    transform: translateY(calc(18px * (1 - var(--welcome-progress, 1))));
   }
   /* Scroll choreography: visible, progressive movement during entry rather
      than a timed animation that can finish before the reader reaches it.
@@ -411,9 +412,9 @@
   .arrow { transition: transform var(--motion-ui) var(--motion-ease); }
   .image-mat { transition: transform 360ms var(--motion-ease); }
   .project-image-link .project-image { transition: transform 480ms var(--motion-ease); }
-  @keyframes premium-welcome {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes premium-welcome-progress {
+    from { --welcome-progress: 0; }
+    to { --welcome-progress: 1; }
   }
   /* Optional native progress indicator; unsupported browsers simply show no bar. */
   @supports (animation-timeline: scroll(root block)) {
