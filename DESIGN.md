@@ -20,3 +20,6 @@ Owner feedback on V2.1: motion was barely visible except for the welcome. The 96
 
 ### Release refinement (V2.3 candidate)
 Preserve approved headline and V2.2 movement. Strengthen introduction, shorten project cards, identify project status, correct Migajas educational scope, add GitHub contact link, enlarge small labels and captions, remove backdrop blur on sticky header. See RELEASE-CHECKLIST.md for evidence and unclosed real-browser gates.
+
+### Coordinated welcome following V2.3 desktop review
+The first screen has a visible 700ms entrance from opacity 0 and an 18px vertical offset. Both title phrases, supporting copy, actions and portrait share the same CSS timeline, starting before hydration. Nothing restarts after fonts or JavaScript arrive; no independent zoom or delayed line drawing. Scroll reveals remain active through the existing Motion component. Reduced-motion retains the static presentation. A local demo must execute that same motion code; an inert HTML export cannot demonstrate the scroll behavior.

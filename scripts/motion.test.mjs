@@ -85,7 +85,7 @@ test("hash navigation suppresses the landing heading and preserves later indepen
   assert.equal(f.heading.getAttribute("data-motion"), null);
   f.observer.enter(f.visual);
   assert.equal(f.visual.getAttribute("data-motion"), "entered");
-  assert.equal(f.copy.getAttribute("data-motion"), null);
+  assert.equal(f.copy.getAttribute("data-motion"), "armed");
   f.observer.enter(f.copy);
   assert.equal(f.copy.getAttribute("data-motion"), "entered");
   assert.equal(f.observer.observed.has(f.later), true);
@@ -122,12 +122,12 @@ test("focus stops nested movement permanently while reduced motion resumes only 
   f.cleanup();
 });
 
-test("headline staggers actual rendered rows after fonts settle", async () => {
+test("font readiness leaves the visible headline in its final position", async () => {
   const f = fixture();
   f.readyFonts();
   await Promise.resolve();
-  assert.deepEqual(f.words.map(word => word.getAttribute("--line")), ["0", "0", "1"]);
-  assert.equal(f.title.getAttribute("data-lines"), "ready");
+  assert.deepEqual(f.words.map(word => word.getAttribute("--line")), [null, null, null]);
+  assert.equal(f.title.getAttribute("data-lines"), null);
   f.cleanup();
   assert.equal(f.title.getAttribute("data-lines"), null);
 });

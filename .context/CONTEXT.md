@@ -6,7 +6,7 @@ English is /en, Spanish is /. /en/ currently redirects to /en. Both have indepen
 # Architecture
 Static Next.js export; next/image remains unoptimized.
 Shared server component: components/portfolio.tsx. Bilingual copy: lib/copy.ts.
-Motion is progressive enhancement in components/motion.tsx and app/rework.css. Headline words retain real whitespace and are grouped by their rendered row after fonts load; only the words animate, never the h1/em parents. Project visual and copy reveal independently so stacked mobile copy cannot finish its entrance offscreen.
+Motion is progressive enhancement in components/motion.tsx and app/rework.css. The welcome uses a shared, CSS-only 700ms entrance (opacity 0 to 1, translateY 18px to 0), with no separate zoom, stagger or font-ready trigger. Headline text retains real whitespace and natural wrapping. Project visual and copy reveal independently so stacked mobile copy cannot finish its entrance offscreen.
 Hash navigation suppresses only the landing reveal; focus cancels the focused group, while later sections remain observed. No pending/hidden state is applied. Reduced-motion disables CSS animations and stops active reveals.
 Route-group layouts delegate fonts, JSON-LD and document structure to components/site-document.tsx.
 Metadata factory: lib/metadata.ts.

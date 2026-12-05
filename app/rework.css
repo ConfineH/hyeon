@@ -283,21 +283,17 @@
   .visual-heading { padding-bottom: 8px; margin-bottom: 12px; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* CSS-first welcome: avoids waiting for fonts or hydration to start the headline.
-     Two meaningful phrases, not word-by-word animation; no text is clipped. */
-  .hero-copy, .hero-portrait, .hero-copy > h1, .hero-copy > h1 em { animation: none; }
-  .hero-copy > .eyebrow { animation: premium-rise 480ms var(--motion-ease) both; }
-  .hero-copy > .eyebrow::before { animation: premium-line 600ms var(--motion-ease) both; }
-  .hero-copy > h1 > .hero-title-part {
-    animation: premium-title 720ms var(--motion-ease) 40ms both;
+  /* One visible entrance starts in CSS before hydration. Every part shares
+     the same timeline; nothing restarts when fonts or JavaScript arrive. */
+  .hero-copy { animation: none; }
+  .hero-copy > .eyebrow,
+  .hero-copy > h1 > .hero-title-part,
+  .hero-copy > .hero-intro,
+  .hero-actions,
+  .hero-portrait,
+  .hero-foot {
+    animation: premium-welcome 700ms var(--motion-ease) both;
   }
-  .hero-copy > h1 > em.hero-title-part { animation-delay: 150ms; }
-  .hero-copy > .hero-intro { animation: premium-rise 600ms var(--motion-ease) 180ms both; }
-  .hero-actions { animation: premium-rise 520ms var(--motion-ease) 240ms both; }
-  .hero-portrait .portrait-frame { animation: premium-portrait 820ms var(--motion-ease) 60ms both; }
-  .portrait-frame img { animation: premium-zoom 920ms var(--motion-ease) 60ms both; }
-  .hero-portrait figcaption, .hero-foot { animation: premium-rise 560ms var(--motion-ease) 250ms both; }
-  .hero-foot::before { animation: premium-line 680ms var(--motion-ease) 200ms both; }
   /* Scroll choreography: visible, progressive movement during entry rather
      than a timed animation that can finish before the reader reaches it.
      Text stays at full opacity; screenshots use modest opacity and translation.
@@ -406,25 +402,9 @@
   .arrow { transition: transform var(--motion-ui) var(--motion-ease); }
   .image-mat { transition: transform 360ms var(--motion-ease); }
   .project-image-link .project-image { transition: transform 480ms var(--motion-ease); }
-  @keyframes premium-title {
-    from { opacity: .72; transform: translateY(25px); }
+  @keyframes premium-welcome {
+    from { opacity: 0; transform: translateY(18px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes premium-rise {
-    from { opacity: .76; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes premium-portrait {
-    from { opacity: .84; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes premium-zoom {
-    from { transform: scale(1.055); }
-    to { transform: scale(1); }
-  }
-  @keyframes premium-line {
-    from { transform: scaleX(.05); }
-    to { transform: scaleX(1); }
   }
   /* Optional native progress indicator; unsupported browsers simply show no bar. */
   @supports (animation-timeline: scroll(root block)) {
