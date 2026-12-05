@@ -294,6 +294,15 @@
   .hero-foot {
     animation: premium-welcome 700ms var(--motion-ease) both;
   }
+  /* A refresh replaces an already-visible document: do not hide it again. */
+  html[data-welcome="skip"] .hero-copy > .eyebrow,
+  html[data-welcome="skip"] .hero-copy > h1 > .hero-title-part,
+  html[data-welcome="skip"] .hero-copy > .hero-intro,
+  html[data-welcome="skip"] .hero-actions,
+  html[data-welcome="skip"] .hero-portrait,
+  html[data-welcome="skip"] .hero-foot {
+    animation: none;
+  }
   /* Scroll choreography: visible, progressive movement during entry rather
      than a timed animation that can finish before the reader reaches it.
      Text stays at full opacity; screenshots use modest opacity and translation.
