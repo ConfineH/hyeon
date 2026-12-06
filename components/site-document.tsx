@@ -8,13 +8,15 @@ import "@/app/rework.css";
 const body = Manrope({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const display = Newsreader({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
-// Run before the hero is parsed, so refresh/history never paint a hidden welcome.
+// Select the document's single entrance before hero markup is parsed.
 const welcomeNavigationScript = `try {
   const navigation = performance.getEntriesByType("navigation")[0];
   if (location.hash || navigation?.type === "reload" || navigation?.type === "back_forward") {
     document.documentElement.setAttribute("data-welcome", "skip");
+  } else if (typeof CSS !== "undefined" && "registerProperty" in CSS) {
+    document.documentElement.setAttribute("data-welcome", "play");
   }
-} catch { /* Keep the normal CSS entrance when navigation timing is unavailable. */ }`;
+} catch { /* Unsupported navigation APIs leave the content visible. */ }`;
 
 export function SiteDocument({ children, language }: { children: ReactNode; language: Language }) {
   const jsonLd = JSON.stringify(structuredData(language)).replace(/</g, "\\u003c");
